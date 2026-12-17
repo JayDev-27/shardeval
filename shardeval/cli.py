@@ -156,10 +156,10 @@ def main(argv: list[str] | None = None) -> int:
                    "shards to zero steps (no model calls in rule mode)")
     p.add_argument("--model", help="model name (or SHARDEVAL_MODEL)")
     p.add_argument("--timeout", type=_timeout, metavar="SECONDS",
-                   default=os.environ.get("SHARDEVAL_TIMEOUT", DEFAULT_TIMEOUT),
+                   default=None,
                    help="model request timeout (or SHARDEVAL_TIMEOUT, default 120s)")
     p.add_argument("--temperature", type=_temperature, metavar="VALUE",
-                   default=os.environ.get("SHARDEVAL_TEMPERATURE", 0.0),
+                   default=None,
                    help="model temperature (or SHARDEVAL_TEMPERATURE, default 0.0)")
     p.add_argument("--base-url", help="OpenAI-compatible base URL")
     p.add_argument("--llm-shard", action="store_true",
@@ -191,6 +191,8 @@ def _run(args, p) -> int:
             ("--model", args.model),
             ("--base-url", args.base_url),
             ("--llm-shard", args.llm_shard),
+            ("--timeout", args.timeout is not None),
+            ("--temperature", args.temperature is not None),
         ):
             if value:
                 p.error(f"--demo cannot be combined with {flag} "
@@ -204,7 +206,12 @@ def _run(args, p) -> int:
             p.error("--check cannot be combined with --junit "
                     "(no evaluation runs in check mode)")
         if not args.llm_shard:
-            for flag, value in (("--model", args.model), ("--base-url", args.base_url)):
+            for flag, value in (
+                ("--model", args.model),
+                ("--base-url", args.base_url),
+                ("--timeout", args.timeout is not None),
+                ("--temperature", args.temperature is not None),
+            ):
                 if value:
                     p.error(
                         f"--check in rule mode cannot be combined with {flag} "
@@ -213,6 +220,29 @@ def _run(args, p) -> int:
         if args.max_drop is not None:
             p.error("--check cannot be combined with --max-drop "
                     "(no evaluation runs in check mode)")
+
+    uses_model = (not args.demo) and (not args.check or args.llm_shard)
+    timeout = args.timeout
+    temperature = args.temperature
+    if uses_model:
+        if timeout is None:
+            raw_timeout = os.environ.get("SHARDEVAL_TIMEOUT")
+            if raw_timeout is not None:
+                try:
+                    timeout = _timeout(raw_timeout)
+                except argparse.ArgumentTypeError as exc:
+                    p.error(f"argument --timeout: {exc}")
+            else:
+                timeout = DEFAULT_TIMEOUT
+        if temperature is None:
+            raw_temperature = os.environ.get("SHARDEVAL_TEMPERATURE")
+            if raw_temperature is not None:
+                try:
+                    temperature = _temperature(raw_temperature)
+                except argparse.ArgumentTypeError as exc:
+                    p.error(f"argument --temperature: {exc}")
+            else:
+                temperature = 0.0
 
     if args.junit and not args.check:
         try:
@@ -234,7 +264,7 @@ def _run(args, p) -> int:
 
     if args.check:
         if args.llm_shard and not args.demo:
-            model = openai_compatible(args.model, args.base_url, temperature=args.temperature, timeout=args.timeout)
+            model = openai_compatible(args.model, args.base_url, temperature=temperature, timeout=timeout)
             sharder = LLMSharder(model)
         else:
             sharder = RuleSharder()
@@ -243,7 +273,7 @@ def _run(args, p) -> int:
     if args.demo:
         model, sharder = demo_model(), RuleSharder()
     else:
-        model = openai_compatible(args.model, args.base_url, temperature=args.temperature, timeout=args.timeout)
+        model = openai_compatible(args.model, args.base_url, temperature=temperature, timeout=timeout)
         sharder = LLMSharder(model) if args.llm_shard else RuleSharder()
 
     report = run_eval(tasks, model, sharder)
