@@ -421,6 +421,24 @@ class CheckFlagTests(unittest.TestCase):
         self.assertEqual(report["tasks"][0]["scorer"], "exact")
         self.assertIn("jsonl import: line 4: duplicate id 'a', row skipped", err)
 
+    def test_check_rejects_junit_and_max_drop(self):
+        # Check mode runs no evaluation, so --junit would write no
+        # report and --max-drop would gate nothing. Both must fail
+        # fast naming the flag instead of being silently ignored.
+        for flags in (
+            ["--junit", "/nope/report.xml"],
+            ["--max-drop", "0.1"],
+        ):
+            with self.subTest(flags=flags):
+                err = io.StringIO()
+                with redirect_stderr(err):
+                    with self.assertRaises(SystemExit) as raised:
+                        main(["--check", str(FIXTURES / "tasks.csv"),
+                              *flags])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn("--check", err.getvalue())
+                self.assertIn(flags[0], err.getvalue())
+
     def test_check_zero_shard_task_exits_2_and_names_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "tasks.jsonl"
