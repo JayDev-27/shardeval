@@ -77,6 +77,17 @@ def check_tasks(tasks, sharder, as_json: bool = False) -> int:
     return 0 if ok else 2
 
 
+def _temperature(value: str) -> float:
+    message = "expected a finite, non-negative temperature"
+    try:
+        temperature = float(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(message) from None
+    if not math.isfinite(temperature) or temperature < 0:
+        raise argparse.ArgumentTypeError(message)
+    return temperature
+
+
 def _validate_junit_path(path: Path) -> None:
     """Check the report destination without creating or truncating it."""
     if path.is_dir():
@@ -147,6 +158,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--timeout", type=_timeout, metavar="SECONDS",
                    default=os.environ.get("SHARDEVAL_TIMEOUT", DEFAULT_TIMEOUT),
                    help="model request timeout (or SHARDEVAL_TIMEOUT, default 120s)")
+    p.add_argument("--temperature", type=_temperature, metavar="VALUE",
+                   default=os.environ.get("SHARDEVAL_TEMPERATURE", 0.0),
+                   help="model temperature (or SHARDEVAL_TEMPERATURE, default 0.0)")
     p.add_argument("--base-url", help="OpenAI-compatible base URL")
     p.add_argument("--llm-shard", action="store_true",
                    help="shard with the model instead of sentence rules")
@@ -189,7 +203,7 @@ def _run(args, p) -> int:
 
     if args.check:
         if args.llm_shard and not args.demo:
-            model = openai_compatible(args.model, args.base_url, timeout=args.timeout)
+            model = openai_compatible(args.model, args.base_url, temperature=args.temperature, timeout=args.timeout)
             sharder = LLMSharder(model)
         else:
             sharder = RuleSharder()
@@ -198,7 +212,7 @@ def _run(args, p) -> int:
     if args.demo:
         model, sharder = demo_model(), RuleSharder()
     else:
-        model = openai_compatible(args.model, args.base_url, timeout=args.timeout)
+        model = openai_compatible(args.model, args.base_url, temperature=args.temperature, timeout=args.timeout)
         sharder = LLMSharder(model) if args.llm_shard else RuleSharder()
 
     report = run_eval(tasks, model, sharder)
