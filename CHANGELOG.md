@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- `--check` combined with `--junit` or `--max-drop` now fails fast
+  with exit 2 naming the incompatible flag, instead of silently
+  ignoring it (check mode runs no evaluation, so there is no report
+  to write and no drop to gate). Plain `--check` and evaluation
+  mode are unchanged.
+
 ## 0.16.0 — 2026-12-17
 - `--temperature VALUE` / `SHARDEVAL_TEMPERATURE` for model requests
   (default 0.0, flag overrides environment, finite non-negative values

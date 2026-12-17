@@ -107,6 +107,10 @@ needed; exit 2 names any task that shards to zero steps. Add
 shardeval tasks.jsonl --check
 ```
 
+Check mode runs no evaluation, so combining `--check` with
+`--junit` or `--max-drop` is an error (exit 2) naming the
+incompatible flag, rather than silently ignoring it.
+
 ## Already have promptfoo tests?
 
 Point ShardEval at the config and it shards that suite as-is:
