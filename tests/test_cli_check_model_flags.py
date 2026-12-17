@@ -15,6 +15,8 @@ class CheckModelFlagTests(unittest.TestCase):
         for flags in (
             ["--model", "gpt-xyz"],
             ["--base-url", "http://localhost:9/v1"],
+            ["--timeout", "5"],
+            ["--temperature", "0.5"],
         ):
             with self.subTest(flags=flags):
                 err = io.StringIO()

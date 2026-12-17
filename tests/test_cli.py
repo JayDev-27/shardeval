@@ -447,6 +447,8 @@ class CheckFlagTests(unittest.TestCase):
             ["--model", "gpt-xyz"],
             ["--base-url", "http://localhost:9/v1"],
             ["--llm-shard"],
+            ["--timeout", "5"],
+            ["--temperature", "0.5"],
         ):
             with self.subTest(flags=flags):
                 err = io.StringIO()

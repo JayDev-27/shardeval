@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+- `--check` in rule mode (without `--llm-shard`) and `--demo` now
+  fail fast with exit 2 when combined with `--timeout` or
+  `--temperature`, naming the incompatible flag instead of silently
+  ignoring it. Plain `--check`, plain `--demo`,
+  `--check --llm-shard --timeout/--temperature`, and normal
+  evaluation mode are unchanged. Closes #37.
+
 ## 0.16.3 — 2026-12-17
 - `--check` in rule mode combined with `--model` or `--base-url` now fails fast with exit 2 naming the incompatible flag. Add `--llm-shard` to use a model. Plain `--check` is unchanged.
 
