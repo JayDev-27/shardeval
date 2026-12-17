@@ -439,6 +439,57 @@ class CheckFlagTests(unittest.TestCase):
                 self.assertIn("--check", err.getvalue())
                 self.assertIn(flags[0], err.getvalue())
 
+    def test_check_and_demo_rejected(self):
+        # Check mode runs no evaluation, so --demo's simulated model
+        # would be silently ignored. Reject the combination in either
+        # flag order, with or without a tasks file, before loading.
+        for argv in (
+            ["--check", "--demo"],
+            ["--demo", "--check"],
+            [str(FIXTURES / "tasks.csv"), "--check", "--demo"],
+            [str(FIXTURES / "tasks.csv"), "--demo", "--check"],
+        ):
+            with self.subTest(argv=argv):
+                out, err = io.StringIO(), io.StringIO()
+                with redirect_stdout(out), redirect_stderr(err):
+                    with self.assertRaises(SystemExit) as raised:
+                        main(argv)
+                self.assertEqual(raised.exception.code, 2)
+                self.assertEqual(out.getvalue(), "")
+                message = err.getvalue().strip().splitlines()[-1]
+                self.assertIn("--demo", message)
+                self.assertIn("--check", message)
+
+    def test_check_and_demo_controls_unchanged(self):
+        # Plain --check with a tasks file still validates without a model.
+        with mock.patch.dict(os.environ, {}, clear=True):
+            code, out, _ = run_cli(["--check", str(FIXTURES / "tasks.csv")])
+        self.assertEqual(code, 0)
+        self.assertIn("total: 2 tasks", out)
+
+        # Plain --demo still runs the bundled sample.
+        code, out, _ = run_cli(["--demo"])
+        self.assertEqual(code, 0)
+        self.assertIn("DEMO MODE", out)
+
+        # --demo with a tasks file still uses the simulated model on
+        # those tasks, not an OpenAI-compatible model.
+        with mock.patch("shardeval.cli.openai_compatible") as real_model:
+            code, out, _ = run_cli(["--demo", str(FIXTURES / "tasks.csv")])
+        self.assertEqual(code, 0)
+        self.assertIn("DEMO MODE", out)
+        self.assertIn("over 2 tasks", out)
+        real_model.assert_not_called()
+
+        # --check --json still emits the machine-readable check report.
+        code, out, _ = run_cli(
+            ["--check", "--json", str(FIXTURES / "tasks.csv")]
+        )
+        self.assertEqual(code, 0)
+        report = json.loads(out)
+        self.assertTrue(report["ok"])
+        self.assertEqual(report["total"], 2)
+
     def test_demo_rejects_model_flags(self):
         # Demo mode runs the simulated model, so --model/--base-url/
         # --llm-shard would be silently ignored. Each must fail fast
