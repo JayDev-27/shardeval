@@ -31,7 +31,7 @@ class CheckModelFlagTests(unittest.TestCase):
         with redirect_stdout(out):
             code = main(["--check", str(FIXTURES / "tasks.csv")])
         self.assertEqual(code, 0)
-        self.assertIn("ok", out.getvalue())
+        self.assertIn("total: 2 tasks", out.getvalue())
 
 
 if __name__ == "__main__":
