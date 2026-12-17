@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.16.5 (2026-12-17)
+- `--demo` combined with `--from` (either value) and no tasks file
+  now fails fast with exit 2 naming `--from`, instead of silently
+  ignoring it and running the bundled sample tasks. Plain `--demo`,
+  `--from` with a real tasks file (including with `--check`), and
+  `--demo` with a tasks file (with or without `--from`) are
+  unchanged. Closes #39.
+
 ## 0.16.4 — 2026-12-17
 - `--check` in rule mode (without `--llm-shard`) and `--demo` now
   fail fast with exit 2 when combined with `--timeout` or

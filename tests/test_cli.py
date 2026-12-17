@@ -462,6 +462,40 @@ class CheckFlagTests(unittest.TestCase):
         self.assertEqual(code, 0)
         self.assertIn("DEMO MODE", out)
 
+    def test_demo_without_tasks_rejects_from(self):
+        # Without a tasks file, demo mode loads the bundled sample
+        # tasks, so --from would be silently ignored. Both values
+        # must fail fast naming --from, with nothing on stdout.
+        for source in ("csv", "promptfoo"):
+            with self.subTest(source=source):
+                out, err = io.StringIO(), io.StringIO()
+                with redirect_stdout(out), redirect_stderr(err):
+                    with self.assertRaises(SystemExit) as raised:
+                        main(["--demo", "--from", source])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertEqual(out.getvalue(), "")
+                self.assertIn("--demo", err.getvalue())
+                self.assertIn("--from", err.getvalue())
+        # Controls: plain --demo runs the bundled sample; --from with
+        # a real tasks file works in check mode; --demo with a tasks
+        # file uses the simulated model on those tasks, and --from
+        # still selects that file's input format.
+        code, out, _ = run_cli(["--demo"])
+        self.assertEqual(code, 0)
+        self.assertIn("DEMO MODE", out)
+        code, out, _ = run_cli(
+            ["--check", str(FIXTURES / "tasks.csv"), "--from", "csv"])
+        self.assertEqual(code, 0)
+        self.assertIn("total: 2 tasks", out)
+        code, out, _ = run_cli(["--demo", str(FIXTURES / "tasks.csv")])
+        self.assertEqual(code, 0)
+        self.assertIn("DEMO MODE", out)
+        code, out, _ = run_cli(
+            ["--demo", str(FIXTURES / "promptfoo.json"),
+             "--from", "promptfoo"])
+        self.assertEqual(code, 0)
+        self.assertIn("DEMO MODE", out)
+
     def test_check_zero_shard_task_exits_2_and_names_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "tasks.jsonl"

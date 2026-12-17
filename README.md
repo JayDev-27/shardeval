@@ -112,7 +112,11 @@ Check mode runs no evaluation, so combining `--check` with
 incompatible flag, rather than silently ignoring it. In rule mode, combining `--check` with `--model`, `--base-url`, `--timeout`, or `--temperature` is also an error (exit 2) naming the incompatible flag. Add `--llm-shard` to use a model.
 Likewise `--demo` always runs the simulated model, so combining it
 with `--model`, `--base-url`, `--llm-shard`, `--timeout`, or `--temperature` is an error (exit 2)
-instead of silently ignoring the flag.
+instead of silently ignoring the flag. Without a tasks file, `--demo`
+loads the bundled sample tasks, so combining it with `--from` and no
+tasks file is also an error (exit 2) naming `--from`. Passing a tasks
+file keeps `--from` valid: it selects that file's input format while
+the simulated model runs on those tasks.
 
 ## Already have promptfoo tests?
 

@@ -184,6 +184,13 @@ def _run(args, p) -> int:
         p.error("tasks file required (or --demo)")
 
     if args.demo:
+        # Without a tasks file, demo mode loads the bundled sample
+        # tasks, so --from would be silently ignored. With a tasks
+        # file it selects that file's input format and stays valid.
+        if args.source and not args.tasks:
+            p.error("--demo cannot be combined with --from without a "
+                    "tasks file (demo mode uses the bundled sample "
+                    "tasks; pass a tasks file to use --from)")
         # Demo mode always runs the simulated model with the rule
         # sharder, so model flags would be silently ignored and the
         # illustrative numbers could be mistaken for a real run.
