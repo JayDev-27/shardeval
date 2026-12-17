@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.16.1 — 2026-12-17
 - `--check` combined with `--junit` or `--max-drop` now fails fast
   with exit 2 naming the incompatible flag, instead of silently
   ignoring it (check mode runs no evaluation, so there is no report
