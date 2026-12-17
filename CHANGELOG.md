@@ -1,5 +1,8 @@
 # Changelog
 
+## Unreleased
+- `--check` in rule mode combined with `--model` or `--base-url` now fails fast with exit 2 naming the incompatible flag. Add `--llm-shard` to use a model. Plain `--check` is unchanged.
+
 ## 0.16.2 — 2026-12-17
 - `--demo` combined with `--model`, `--base-url` or `--llm-shard`
   now fails fast with exit 2 naming the incompatible flag, instead
