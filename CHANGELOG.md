@@ -1,11 +1,21 @@
 # Changelog
 
-## Unreleased
+## 0.16.0 — 2026-12-17
 - `--temperature VALUE` / `SHARDEVAL_TEMPERATURE` for model requests
   (default 0.0, flag overrides environment, finite non-negative values
   only, including `--llm-shard` calls). Invalid values fail before
-  any request with exit 2.
-- 6 new temperature regression tests.
+  any request with exit 2. Contributed in #31 (HarshavardhanreddyR),
+  closing #22.
+- The `--junit` destination is validated before task loading and
+  evaluation: missing parent directories, directory destinations and
+  unwritable paths exit 1 with a clean error instead of tracebacks
+  after a full run. Contributed in #30 (HarshavardhanreddyR),
+  closing #23.
+- Empty task files (empty JSONL, header-only CSV, empty promptfoo
+  config) exit 1 with a single clear error naming the file, in
+  normal, `--check` and `--demo` modes. Contributed in #29
+  (HarshavardhanreddyR), closing #26.
+- 16 new tests (101 total).
 
 ## 0.15.3 — 2026-12-17
 - The JSONL loader now rejects empty and whitespace-only task IDs with a
