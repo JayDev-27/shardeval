@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.16.4 — 2026-12-17
 - `--check` in rule mode (without `--llm-shard`) and `--demo` now
   fail fast with exit 2 when combined with `--timeout` or
   `--temperature`, naming the incompatible flag instead of silently
