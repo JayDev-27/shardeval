@@ -183,6 +183,17 @@ def _run(args, p) -> int:
     if not args.tasks and not args.demo:
         p.error("tasks file required (or --demo)")
 
+    if args.check:
+        # Check mode runs no evaluation, so there is no report to
+        # write and no drop to gate. Reject these flags instead of
+        # silently ignoring them.
+        if args.junit:
+            p.error("--check cannot be combined with --junit "
+                    "(no evaluation runs in check mode)")
+        if args.max_drop is not None:
+            p.error("--check cannot be combined with --max-drop "
+                    "(no evaluation runs in check mode)")
+
     if args.junit and not args.check:
         try:
             _validate_junit_path(Path(args.junit))
