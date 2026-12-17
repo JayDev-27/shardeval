@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 0.16.6 (2026-12-17)
 - `--check` combined with `--demo` (with or without a tasks file)
   now fails fast with exit 2 naming `--demo`, with nothing on stdout,
   instead of silently ignoring the simulated model and running the
