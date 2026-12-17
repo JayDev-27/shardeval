@@ -183,6 +183,19 @@ def _run(args, p) -> int:
     if not args.tasks and not args.demo:
         p.error("tasks file required (or --demo)")
 
+    if args.demo:
+        # Demo mode always runs the simulated model with the rule
+        # sharder, so model flags would be silently ignored and the
+        # illustrative numbers could be mistaken for a real run.
+        for flag, value in (
+            ("--model", args.model),
+            ("--base-url", args.base_url),
+            ("--llm-shard", args.llm_shard),
+        ):
+            if value:
+                p.error(f"--demo cannot be combined with {flag} "
+                        "(demo mode uses the simulated model)")
+
     if args.check:
         # Check mode runs no evaluation, so there is no report to
         # write and no drop to gate. Reject these flags instead of

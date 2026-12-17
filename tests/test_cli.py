@@ -439,6 +439,27 @@ class CheckFlagTests(unittest.TestCase):
                 self.assertIn("--check", err.getvalue())
                 self.assertIn(flags[0], err.getvalue())
 
+    def test_demo_rejects_model_flags(self):
+        # Demo mode runs the simulated model, so --model/--base-url/
+        # --llm-shard would be silently ignored. Each must fail fast
+        # naming the flag; plain --demo still runs.
+        for flags in (
+            ["--model", "gpt-xyz"],
+            ["--base-url", "http://localhost:9/v1"],
+            ["--llm-shard"],
+        ):
+            with self.subTest(flags=flags):
+                err = io.StringIO()
+                with redirect_stderr(err):
+                    with self.assertRaises(SystemExit) as raised:
+                        main(["--demo", *flags])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn("--demo", err.getvalue())
+                self.assertIn(flags[0], err.getvalue())
+        code, out, _ = run_cli(["--demo"])
+        self.assertEqual(code, 0)
+        self.assertIn("DEMO MODE", out)
+
     def test_check_zero_shard_task_exits_2_and_names_it(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "tasks.jsonl"

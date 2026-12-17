@@ -110,6 +110,9 @@ shardeval tasks.jsonl --check
 Check mode runs no evaluation, so combining `--check` with
 `--junit` or `--max-drop` is an error (exit 2) naming the
 incompatible flag, rather than silently ignoring it.
+Likewise `--demo` always runs the simulated model, so combining it
+with `--model`, `--base-url` or `--llm-shard` is an error (exit 2)
+instead of silently ignoring the flag.
 
 ## Already have promptfoo tests?
 

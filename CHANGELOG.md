@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.16.2 — 2026-12-17
+- `--demo` combined with `--model`, `--base-url` or `--llm-shard`
+  now fails fast with exit 2 naming the incompatible flag, instead
+  of silently ignoring it (demo mode always runs the simulated
+  model, so the illustrative numbers could be mistaken for a real
+  run). Plain `--demo` and evaluation mode are unchanged.
+
 ## 0.16.1 — 2026-12-17
 - `--check` combined with `--junit` or `--max-drop` now fails fast
   with exit 2 naming the incompatible flag, instead of silently
