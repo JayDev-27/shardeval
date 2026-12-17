@@ -116,7 +116,11 @@ instead of silently ignoring the flag. Without a tasks file, `--demo`
 loads the bundled sample tasks, so combining it with `--from` and no
 tasks file is also an error (exit 2) naming `--from`. Passing a tasks
 file keeps `--from` valid: it selects that file's input format while
-the simulated model runs on those tasks.
+the simulated model runs on those tasks. Combining `--check` with
+`--demo` is also an error (exit 2) naming `--demo`, whether or not a
+tasks file is passed: check mode runs no evaluation, so the simulated
+demo model never runs. Use `--demo` without `--check` for the
+simulated report.
 
 ## Already have promptfoo tests?
 

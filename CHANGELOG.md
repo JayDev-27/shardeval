@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+- `--check` combined with `--demo` (with or without a tasks file)
+  now fails fast with exit 2 naming `--demo`, with nothing on stdout,
+  instead of silently ignoring the simulated model and running the
+  normal pre-flight check. Plain `--check`, plain `--demo`, `--demo`
+  with a tasks file, and `--check --json` are unchanged. Closes #40.
+
 ## 0.16.5 (2026-12-17)
 - `--demo` combined with `--from` (either value) and no tasks file
   now fails fast with exit 2 naming `--from`, instead of silently

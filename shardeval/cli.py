@@ -182,6 +182,12 @@ def main(argv: list[str] | None = None) -> int:
 def _run(args, p) -> int:
     if not args.tasks and not args.demo:
         p.error("tasks file required (or --demo)")
+    if args.check and args.demo:
+        # Check mode returns before demo mode runs, so --demo would be
+        # silently ignored. Reject the combination instead.
+        p.error("--check cannot be combined with --demo "
+                "(check mode runs no evaluation, so the demo model "
+                "never runs)")
 
     if args.demo:
         # Without a tasks file, demo mode loads the bundled sample
