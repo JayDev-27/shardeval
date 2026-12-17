@@ -203,6 +203,13 @@ def _run(args, p) -> int:
         if args.junit:
             p.error("--check cannot be combined with --junit "
                     "(no evaluation runs in check mode)")
+        if not args.llm_shard:
+            for flag, value in (("--model", args.model), ("--base-url", args.base_url)):
+                if value:
+                    p.error(
+                        f"--check in rule mode cannot be combined with {flag} "
+                        "(add --llm-shard to use a model)"
+                    )
         if args.max_drop is not None:
             p.error("--check cannot be combined with --max-drop "
                     "(no evaluation runs in check mode)")
